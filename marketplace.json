@@ -1,0 +1,28 @@
+{
+  "name": "zcode-imager-market",
+  "plugins": [
+    {
+      "name": "zcode-imager",
+      "source": "./plugins/zcode-imager",
+      "version": "0.3.0",
+      "description": "Generate, batch-generate and edit images through any OpenAI-compatible Images API (gpt-image) inside ZCode; results are saved under the project directory.",
+      "displayName": "ZCode Imager",
+      "displayName_i18n": {
+        "zh-CN": "ZCode Imager"
+      },
+      "description_i18n": {
+        "zh-CN": "通过 OpenAI 兼容的 Images 接口（gpt-image）生成、批量生成与编辑图片，结果保存到项目目录；可在对话中拉取上游模型并切换。"
+      },
+      "icon": "https://raw.githubusercontent.com/Yue-Zeyi/zcode-imager/main/plugins/zcode-imager/assets/icon.png",
+      "homepage": "https://github.com/Yue-Zeyi/zcode-imager",
+      "category": "productivity",
+      "tags": [
+        "image",
+        "image-generation",
+        "openai",
+        "gpt-image",
+        "mcp"
+      ]
+    }
+  ]
+}

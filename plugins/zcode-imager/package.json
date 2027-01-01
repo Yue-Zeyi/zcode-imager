@@ -1,0 +1,9 @@
+{
+  "name": "zcode-imager",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Generate and edit images through any OpenAI-compatible Images API (gpt-image) inside ZCode.",
+  "license": "MIT",
+  "main": "./dist/mcp/server.js"
+}

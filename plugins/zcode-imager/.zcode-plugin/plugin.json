@@ -1,0 +1,93 @@
+{
+  "name": "zcode-imager",
+  "version": "0.3.0",
+  "description": "Generate, batch-generate and edit images through any OpenAI-compatible Images API (gpt-image) inside ZCode; results are saved under the project directory.",
+  "description_i18n": {
+    "zh-CN": "通过 OpenAI 兼容的 Images 接口（gpt-image）在 ZCode 里生成、批量生成与编辑图片，结果保存到项目目录；可在对话中拉取上游模型并切换。"
+  },
+  "author": {
+    "name": "Yue-Zeyi"
+  },
+  "homepage": "https://github.com/Yue-Zeyi/zcode-imager",
+  "license": "MIT",
+  "skills": "skills",
+  "mcpServers": {
+    "zcode-imager": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/mcp/server.js"
+      ],
+      "cwd": "${ZCODE_PROJECT_DIR}",
+      "timeoutMs": 600000,
+      "env": {
+        "IMAGE_GEN_API_KEY": "${user_config.api_key}",
+        "IMAGE_GEN_BASE_URL": "${user_config.base_url}",
+        "IMAGE_GEN_MODEL": "${user_config.model}",
+        "IMAGE_GEN_EDIT_MODEL": "${user_config.edit_model}",
+        "IMAGE_GEN_DEFAULT_SIZE": "${user_config.default_size}",
+        "IMAGE_GEN_DEFAULT_QUALITY": "${user_config.default_quality}",
+        "IMAGE_GEN_OUTPUT_DIR": "${user_config.output_dir}",
+        "IMAGE_GEN_TIMEOUT_SEC": "${user_config.timeout_sec}",
+        "IMAGE_GEN_MAX_MB": "${user_config.max_mb}",
+        "IMAGE_GEN_DATA": "${ZCODE_PLUGIN_DATA}"
+      }
+    }
+  },
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "API Key",
+      "sensitive": true,
+      "default": "",
+      "description": "密钥。保存后输入框会保持空白（ZCode 不回显密钥，属正常）；在对话里问“检查图片接口配置”可确认是否已配置。"
+    },
+    "base_url": {
+      "type": "string",
+      "title": "接口地址（Base URL）",
+      "default": "https://api.openai.com/v1",
+      "description": "OpenAI 兼容接口根地址，一般填到 /v1 这一级，例如 https://your-relay.example/v1"
+    },
+    "model": {
+      "type": "string",
+      "title": "文生图模型（初始值）",
+      "default": "gpt-image-1",
+      "description": "模型 ID，以你的服务商提供的名称为准（如 gpt-image-1、gpt-image-2.6-flare 等）。在对话里说“看看有哪些模型”可拉取列表并切换，切换后的值优先生效。"
+    },
+    "edit_model": {
+      "type": "string",
+      "title": "图生图 / 编辑模型（初始值）",
+      "default": "",
+      "description": "图生图、局部重绘使用的模型 ID，留空则与文生图模型相同"
+    },
+    "default_size": {
+      "type": "string",
+      "title": "默认尺寸（auto 或 宽x高）",
+      "default": "auto",
+      "description": "auto 或 宽x高（如 1024x1024、1536x1024、1024x1536）。旧版 gpt-image 只支持这三种；gpt-image-2 支持任意 16 的倍数"
+    },
+    "default_quality": {
+      "type": "string",
+      "title": "默认质量（auto/low/medium/high，留空不发送）",
+      "default": "",
+      "description": "质量档位（auto / low / medium / high）。留空则不发送该字段，由服务商决定"
+    },
+    "output_dir": {
+      "type": "string",
+      "title": "保存目录",
+      "default": "images",
+      "description": "生成图片的保存目录（相对项目目录的子目录，不能是绝对路径或包含 ..）"
+    },
+    "timeout_sec": {
+      "type": "number",
+      "title": "超时时间（秒）",
+      "default": 180,
+      "description": "单次生图请求的最长等待秒数（大图 / 高质量可能需要 300 以上）"
+    },
+    "max_mb": {
+      "type": "number",
+      "title": "响应大小上限（MB）",
+      "default": 50,
+      "description": "接口响应体大小上限（MB），超过则判定失败"
+    }
+  }
+}

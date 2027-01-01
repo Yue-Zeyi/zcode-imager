@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "zcode-imager": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/mcp/server.js"
+      ],
+      "cwd": "${ZCODE_PROJECT_DIR}",
+      "timeoutMs": 600000,
+      "env": {
+        "IMAGE_GEN_API_KEY": "${user_config.api_key}",
+        "IMAGE_GEN_BASE_URL": "${user_config.base_url}",
+        "IMAGE_GEN_MODEL": "${user_config.model}",
+        "IMAGE_GEN_EDIT_MODEL": "${user_config.edit_model}",
+        "IMAGE_GEN_DEFAULT_SIZE": "${user_config.default_size}",
+        "IMAGE_GEN_DEFAULT_QUALITY": "${user_config.default_quality}",
+        "IMAGE_GEN_OUTPUT_DIR": "${user_config.output_dir}",
+        "IMAGE_GEN_TIMEOUT_SEC": "${user_config.timeout_sec}",
+        "IMAGE_GEN_MAX_MB": "${user_config.max_mb}",
+        "IMAGE_GEN_DATA": "${ZCODE_PLUGIN_DATA}"
+      }
+    }
+  }
+}
