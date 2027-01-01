@@ -1,0 +1,57 @@
+{
+  "_comment": "Preset shot bundles per platform ('platform built-in plans'). Each bundle references recipe ids from shots.json. Platforms with a 3:4 or 9:16 aspect apply their size to every shot.",
+  "bundles": [
+    {
+      "id": "taobao-main-5",
+      "name": "淘宝主图 5 件套",
+      "platforms": ["taobao", "jd", "pdd"],
+      "description": "平台标准主图：白底 ×2、主视觉、卖点、场景",
+      "shots": ["white-front", "white-45", "hero-selling-points", "hero-plain", "scene-usage"]
+    },
+    {
+      "id": "xhs-9",
+      "name": "小红书 9 宫格",
+      "platforms": ["xiaohongshu"],
+      "description": "生活感为主：封面、场景、模特、材质、卖点",
+      "shots": ["scene-atmosphere", "scene-usage", "model-hold", "material-macro", "hero-selling-points", "scene-lifestyle", "model-closeup", "hero-plain", "material-annotated"]
+    },
+    {
+      "id": "douyin-3",
+      "name": "抖音竖屏 3 件套",
+      "platforms": ["douyin"],
+      "description": "竖屏强视觉：氛围主视觉、促销、场景",
+      "shots": ["ad-promo", "scene-atmosphere", "scene-usage"]
+    },
+    {
+      "id": "general-6",
+      "name": "通用 6 件套",
+      "platforms": ["general"],
+      "description": "不挑平台的基础套图",
+      "shots": ["white-front", "white-45", "hero-selling-points", "hero-plain", "scene-usage", "material-macro"]
+    },
+    {
+      "id": "detail-full",
+      "name": "详情页全套",
+      "platforms": ["taobao", "jd"],
+      "description": "详情长图分段：痛点 → 功能 → 规格 → QA，叠加在主图套件之后",
+      "shots": ["detail-pain-point", "detail-feature", "detail-spec", "detail-qa"],
+      "requires_facts": ["pain_point", "pain_point_title", "specs", "package_list", "after_sales", "qa"]
+    },
+    {
+      "id": "trust-pack",
+      "name": "信任背书包",
+      "platforms": ["taobao", "jd"],
+      "description": "规格卡、对比图、认证（认证需用户提供真实信息）",
+      "shots": ["trust-spec-card", "trust-compare", "trust-cert"],
+      "requires_facts": ["specs"]
+    },
+    {
+      "id": "festival-pack",
+      "name": "大促广告包",
+      "platforms": ["taobao", "jd", "douyin", "pdd"],
+      "description": "大促节点：氛围主视觉 + 促销图 + 新品图",
+      "shots": ["ad-festival", "ad-promo", "ad-launch"],
+      "requires_facts": ["promo"]
+    }
+  ]
+}

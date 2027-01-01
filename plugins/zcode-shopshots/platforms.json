@@ -1,0 +1,80 @@
+{
+  "_comment": "Target platforms: aspect rules, output sizes (must be accepted by gpt-image models) and listing requirements. `size` follows the OpenAI Images contract for gpt-image-2 series (any 16-multiples within 3840 and 1:3–3:1). `legacy_size` is the closest of the three sizes older gpt-image models accept (1024x1024 / 1536x1024 / 1024x1536); the shot is generated at that size and cropped to `aspect` afterwards.",
+  "platforms": {
+    "taobao": {
+      "name": "淘宝/天猫",
+      "aspect": "1:1",
+      "size": "1024x1024",
+      "legacy_size": "1024x1024",
+      "main_image_count": 5,
+      "rules": [
+        "主图必须为白底或浅底，商品占比大，不得有促销文字、水印、边框",
+        "第一张主图推荐纯白底",
+        "主图尺寸建议 800x800 以上，正方形"
+      ],
+      "default_bundle": "taobao-main-5"
+    },
+    "jd": {
+      "name": "京东",
+      "aspect": "1:1",
+      "size": "1024x1024",
+      "legacy_size": "1024x1024",
+      "main_image_count": 5,
+      "rules": [
+        "主图白底，商品居中，无文字无水印",
+        "至少 3 张不同角度"
+      ],
+      "default_bundle": "taobao-main-5"
+    },
+    "pdd": {
+      "name": "拼多多",
+      "aspect": "1:1",
+      "size": "1024x1024",
+      "legacy_size": "1024x1024",
+      "main_image_count": 5,
+      "rules": [
+        "主图白底或场景底，商品清晰",
+        "可带少量促销文字，但需真实"
+      ],
+      "default_bundle": "taobao-main-5"
+    },
+    "xiaohongshu": {
+      "name": "小红书",
+      "aspect": "3:4",
+      "size": "1152x1536",
+      "legacy_size": "1024x1536",
+      "main_image_count": 9,
+      "rules": [
+        "竖图 3:4 为主，生活感、真实感强",
+        "首图决定点击，建议有场景或人物",
+        "文字可较多，但需风格统一"
+      ],
+      "default_bundle": "xhs-9"
+    },
+    "douyin": {
+      "name": "抖音",
+      "aspect": "9:16",
+      "size": "864x1536",
+      "legacy_size": "1024x1536",
+      "main_image_count": 3,
+      "rules": [
+        "竖屏 9:16，主体居中偏上，下方留出文案区",
+        "视觉冲击强，颜色饱和"
+      ],
+      "default_bundle": "douyin-3"
+    },
+    "general": {
+      "name": "通用",
+      "aspect": "1:1",
+      "size": "1024x1024",
+      "legacy_size": "1024x1024",
+      "main_image_count": 6,
+      "rules": [
+        "不针对特定平台，适合独立站、朋友圈、宣传物料"
+      ],
+      "default_bundle": "general-6"
+    }
+  },
+  "default_platform": "taobao",
+  "platform_order": ["taobao", "jd", "pdd", "xiaohongshu", "douyin", "general"]
+}

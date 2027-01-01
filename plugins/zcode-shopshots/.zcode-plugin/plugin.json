@@ -1,0 +1,22 @@
+{
+  "name": "zcode-shopshots",
+  "version": "0.1.0",
+  "description": "Plan and produce e-commerce product shot sets (white-background, hero, model, scene, material, trust, ad and detail-page shots) for Taobao / JD / PDD / Xiaohongshu / Douyin inside ZCode. Turns the product's photos and copy into a reviewed shot plan and gated prompts (facts only, Advertising-Law banned-word scan, per-image text cap), then drives zcode-imager to render every shot with the product kept consistent.",
+  "description_i18n": {
+    "zh-CN": "AI 电商套图：把商品图和卖点文案变成一套可确认的拍摄方案（白底图、主图、模特图、场景图、材质图、信任图、广告图、详情图，覆盖淘宝 / 京东 / 拼多多 / 小红书 / 抖音），自动拦截广告法违禁词、控制单图文字量，再调用 zcode-imager 逐张出图并保持商品一致。需配合 ZCode Imager 使用。"
+  },
+  "author": {
+    "name": "Yue-Zeyi"
+  },
+  "homepage": "https://github.com/Yue-Zeyi/zcode-imager/tree/main/plugins/zcode-shopshots",
+  "license": "MIT",
+  "skills": "skills",
+  "mcpServers": {
+    "zcode-shopshots": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/mcp/server.js"
+      ]
+    }
+  }
+}

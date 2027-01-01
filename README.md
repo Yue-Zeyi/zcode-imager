@@ -9,12 +9,24 @@
 
 [![Version](https://img.shields.io/badge/version-0.3.0-blue)](./marketplace.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
+[![Plugins](https://img.shields.io/badge/plugins-2-ff69b4)](#市场里的插件)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![Runtime](https://img.shields.io/badge/runtime-ZCode%20built--in-lightgrey)
 
 </div>
 
 ![ZCode 插件市场中的 ZCode Imager](docs/plugin-detail.png)
+
+## 市场里的插件
+
+本仓库是一个 ZCode 插件市场，围绕「生图」提供两个插件：
+
+| 插件 | 做什么 | 详情 |
+|---|---|---|
+| **ZCode Imager** | 通用生图：文生图、批量生成、图生图 / 编辑 | [plugins/zcode-imager](plugins/zcode-imager/README.md) |
+| **ZCode 电商套图** | 电商套图：按平台出方案 → 合规门控 → 调用 Imager 出图 → 验收 | [plugins/zcode-shopshots](plugins/zcode-shopshots/README.md) |
+
+添加一次市场即可看到两个插件；安装 **ZCode 电商套图** 时会自动带上它依赖的 **ZCode Imager**。下文先介绍 ZCode Imager，电商套图见[后文](#zcode-电商套图)。
 
 ## 为什么用它
 
@@ -165,6 +177,24 @@ Key 不正确、已过期，或该 Key 没有访问此模型的权限。到服�
 不支持。本插件只调用 OpenAI 兼容的 `/images/generations` 与 `/images/edits` 两个接口。
 
 </details>
+
+## ZCode 电商套图
+
+<img src="plugins/zcode-shopshots/assets/icon.png" alt="ZCode 电商套图" width="72" height="72" align="right">
+
+把商品的**实拍图 + 卖点文案**变成一套平台合规、风格统一的电商图——白底图、主图、模特图、场景图、材质图、信任图、广告图、详情图，覆盖淘宝 / 京东 / 拼多多 / 小红书 / 抖音。
+
+```
+帮我给这个保温杯做一套淘宝主图，图在 D:\products\cup\，卖点是：一键开盖、316 不锈钢内胆、保温 12 小时
+```
+
+- **按平台出方案** —— 8 类 24 个镜头配方组成套包（主图 5 件套、小红书 9 宫格、抖音竖屏 3 件套、详情页全套、大促包……），多选平台就出多套，确认后才出图
+- **图上文字只来自你确认的事实** —— Agent 推测的风格、人群只影响画面；价格、认证绝不编造
+- **广告法违禁词拦截 + 单图字数上限** —— 命中即提示改写，不把半截词印到图上
+- **商品一致性** —— 有实拍图全部图生图；没有就先生成一张底图，其余镜头以它为参考编辑
+- **出图后验收** —— 齐不齐、尺寸对不对、哪些图文字多需要你校对
+
+先在 **ZCode Imager** 的设置页填好 API Key，再安装 **ZCode 电商套图**（会自动带上 Imager）。用法、平台速查与自定义见 [plugins/zcode-shopshots/README.md](plugins/zcode-shopshots/README.md)。
 
 ## 工具一览
 

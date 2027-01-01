@@ -1,0 +1,19 @@
+{
+  "_comment": "Words that must not appear in on-image text. Based on PRC Advertising Law absolute superlatives (广告法第九条) and common category claims; extend as needed. `banned` always applies; `categories` entries are added when the product category text contains one of the matching `category_keywords`. Matched as plain substring, case-insensitive.",
+  "banned": [
+    "最", "第一", "顶级", "极致", "极品", "王牌", "首选", "唯一", "全网", "全国", "全球", "世界级", "国家级", "宇宙级", "史上", "空前", "绝无仅有", "独家", "万能", "永久", "终身", "100%", "百分百", "零风险", "无副作用", "根治", "治愈", "治疗", "药用", "特效", "神效", "立竿见影", "包治", "抗癌", "降血压", "降血糖", "减肥", "瘦身", "丰胸", "壮阳", "抗衰老", "防癌", "消炎", "抗菌率", "权威", "专家推荐", "国家认证", "质量安全", "免检", "驰名商标", "特供", "专供", "领袖", "王者", "巅峰", "完美"
+  ],
+  "categories": {
+    "food": ["保健", "功效", "增强免疫", "补脑", "排毒", "养颜"],
+    "cosmetics": ["换肤", "去除皱纹", "美白", "祛斑", "减肥", "丰胸", "抗衰老", "特效", "强效", "速效", "排毒", "祛疤", "生发"],
+    "medical": ["治愈", "根治", "疗效", "药到病除", "无副作用", "安全无副作用"],
+    "health": ["降三高", "替代药物", "不用吃药"]
+  },
+  "category_keywords": {
+    "food": ["食品", "零食", "饮品", "饮料", "茶", "咖啡", "保健", "滋补", "生鲜", "粮油", "调味"],
+    "cosmetics": ["护肤", "美妆", "化妆", "彩妆", "香水", "洗护", "美容", "面膜", "精华", "口红"],
+    "medical": ["医疗", "器械", "医用", "药品", "OTC"],
+    "health": ["保健", "健康", "按摩", "理疗", "足浴", "艾灸"]
+  },
+  "notes": "Category lists are merged into the scan when analyze_product's `category` matches a keyword; hits block the shot at compose time and are reported by analyze_product."
+}
