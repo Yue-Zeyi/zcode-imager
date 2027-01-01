@@ -16,7 +16,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SERVER_NAME = 'zcode-shopshots';
-const SERVER_VERSION = '0.1.0';
+const SERVER_VERSION = '0.1.1';
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const JSONRPC_PARSE_ERROR = -32700;
 const JSONRPC_INVALID_REQUEST = -32600;
@@ -96,9 +96,10 @@ function shot(id) {
   return found;
 }
 
-/** Output size for a platform: the exact platform size, or the closest one legacy gpt-image models accept. */
-function sizeFor(platformId, sizeMode = 'exact', override) {
+/** Output size for a shot: explicit override > the shot's own size (detail-page segments are portrait) > the platform's exact size or its legacy fallback. */
+function sizeFor(platformId, sizeMode = 'exact', override, shotDef) {
   if (override) return override;
+  if (shotDef?.size) return shotDef.size;
   const platform = PLATFORMS.platforms[platformId];
   return sizeMode === 'legacy' ? platform.legacy_size : platform.size;
 }
@@ -265,7 +266,7 @@ export function composeShot(shotDef, profile, platformId, overrides = {}, option
   const inferred = profile.inferred ?? {};
   const photoPaths = cleanList(profile.photo_paths);
   const hints = hintsFor(facts.category, facts.name);
-  const size = sizeFor(platformId, options.sizeMode ?? 'exact', overrides.size);
+  const size = sizeFor(platformId, options.sizeMode ?? 'exact', overrides.size, shotDef);
   const callMode = options.callMode ?? (photoPaths.length ? 'photo' : 'generate');
 
   const { text, truncated, missing, hits, ready, reasons } = readiness(shotDef, facts);
@@ -301,7 +302,8 @@ export function composeShot(shotDef, profile, platformId, overrides = {}, option
   const printVar = PRINT_VAR[shotDef.text.format];
   if (printVar && text) vars[printVar] = text;
   let prompt = fillTemplate(shotDef.template, vars);
-  if (size !== platform.size) prompt += `画面中的重要内容（商品与文字）集中在中央区域，便于后期裁切为 ${platform.aspect}。`;
+  // Only a legacy size fallback changes the framing; a shot with its own size (detail page) is portrait on purpose.
+  if (!overrides.size && !shotDef.size && size !== platform.size) prompt += `画面中的重要内容（商品与文字）集中在中央区域，便于后期裁切为 ${platform.aspect}。`;
   const unresolved = [...prompt.matchAll(/\{([a-z_0-9]+)\}/g)].map((match) => match[1]);
   const promptHits = hits.length ? hits : scanBanned([prompt], facts.category);
   const blocked = promptHits.length > 0;
@@ -381,13 +383,14 @@ const TOOLS = [
   },
   {
     name: 'suggest_shots',
-    description: 'Recommend a shot plan for one or more platforms from a validated product profile. Returns, per platform, the shots to produce (size, the exact text that goes on each, whether a real product photo is needed, and whether the shot is ready or blocked by missing facts / banned words), plus the total image count. This is what the user confirms before anything is generated. Free.',
+    description: "Recommend a shot plan for one or more platforms from a validated product profile. By default this is the platform's FULL set — main images plus the detail page (痛点 / 功能 / 规格售后 / QA) where the platform has one — which is what “一套电商套图” means; pass set=\"main\" when the user only wants main images. Returns, per platform, the shots grouped by section (by_type), each shot's size, the exact text that goes on it, whether a real product photo is needed, whether it is ready or blocked by missing facts / banned words, plus optional add-on shots the user may want. This is what the user confirms before anything is generated. Free.",
     inputSchema: {
       type: 'object',
       properties: {
         profile: { type: 'object', description: 'The profile returned by analyze_product.' },
         platforms: { type: 'array', items: { type: 'string', enum: [...PLATFORMS.platform_order] }, description: 'One or several target platforms; one set is planned per platform.' },
-        bundles: { type: 'array', items: { type: 'string' }, description: "Bundle ids to use instead of each platform's default (e.g. detail-full, festival-pack, trust-pack)." },
+        set: { type: 'string', enum: ['full', 'main'], description: "full (default) = the platform's complete set — main images plus the detail page where the platform has one — which is what “一套套图” means; main = main images only. Ignored when `bundles` is given." },
+        bundles: { type: 'array', items: { type: 'string' }, description: "Bundle ids to use instead of the platform's default (e.g. detail-full, festival-pack, trust-pack)." },
         extra_shots: { type: 'array', items: { type: 'string' }, description: 'Additional shot ids to append.' },
         exclude_shots: { type: 'array', items: { type: 'string' }, description: 'Shot ids to leave out.' },
         keep_incomplete: { type: 'boolean', description: 'Keep shots that cannot be produced yet (missing facts) in the plan. Default: drop them and list them under `skipped`.' },
@@ -440,21 +443,22 @@ function listRecipes(args) {
   const a = args ?? {};
   if (a.platform) {
     const p = PLATFORMS.platforms[a.platform];
-    return { platform: a.platform, ...p, bundle: BUNDLE_BY_ID.get(p.default_bundle) ?? null, size_note: p.legacy_size === p.size ? undefined : `旧版 gpt-image 模型不支持 ${p.size}，会改用 ${p.legacy_size} 出图后裁切为 ${p.aspect}` };
+    const bundle = (id) => { const b = BUNDLE_BY_ID.get(id); return b && { id: b.id, name: b.name, kind: b.kind, shot_count: b.shots.length, shots: b.shots }; };
+    return { platform: a.platform, ...p, full_set: bundle(p.default_bundle), main_set: bundle(p.main_bundle ?? p.default_bundle), size_note: p.legacy_size === p.size ? undefined : `旧版 gpt-image 模型不支持 ${p.size}，会改用 ${p.legacy_size} 出图后裁切为 ${p.aspect}` };
   }
   if (a.bundle) {
     const bundle = BUNDLE_BY_ID.get(String(a.bundle).trim());
     if (!bundle) throw new UserFacingError(`未知套图包：${String(a.bundle)}`);
-    return { bundle, shots: bundle.shots.map((id) => { const s = SHOT_BY_ID.get(id); return s && { id: s.id, name: s.name, type: s.type, text_mode: s.text.mode, needs_photo: s.needs.product_photo, difficulty: s.difficulty }; }) };
+    return { bundle, shots: bundle.shots.map((id) => { const s = SHOT_BY_ID.get(id); return s && { id: s.id, name: s.name, type: s.type, text_mode: s.text.mode, needs_photo: s.needs.product_photo, difficulty: s.difficulty, size: s.size }; }) };
   }
   if (a.type) {
     return { type: a.type, type_name: TYPE_NAMES[a.type], shots: SHOTS.filter((s) => s.type === a.type).map((s) => ({ ...s, type_name: TYPE_NAMES[s.type] })) };
   }
   return {
     shot_types: Object.entries(TYPE_NAMES).map(([type, name]) => ({ type, name, count: SHOTS.filter((s) => s.type === type).length, ids: SHOTS.filter((s) => s.type === type).map((s) => s.id) })),
-    bundles: BUNDLES.map((b) => ({ id: b.id, name: b.name, platforms: b.platforms, shot_count: b.shots.length, requires_facts: b.requires_facts ?? [] })),
-    platforms: PLATFORMS.platform_order.map((id) => ({ id, name: PLATFORMS.platforms[id].name, aspect: PLATFORMS.platforms[id].aspect, size: PLATFORMS.platforms[id].size, legacy_size: PLATFORMS.platforms[id].legacy_size, default_bundle: PLATFORMS.platforms[id].default_bundle })),
-    hint: '传 type / bundle / platform 查看详情；商品档案就绪后用 suggest_shots 生成方案。',
+    bundles: BUNDLES.map((b) => ({ id: b.id, kind: b.kind, name: b.name, platforms: b.platforms, shot_count: b.shots.length, requires_facts: b.requires_facts ?? [] })),
+    platforms: PLATFORMS.platform_order.map((id) => ({ id, name: PLATFORMS.platforms[id].name, aspect: PLATFORMS.platforms[id].aspect, size: PLATFORMS.platforms[id].size, legacy_size: PLATFORMS.platforms[id].legacy_size, default_bundle: PLATFORMS.platforms[id].default_bundle, main_bundle: PLATFORMS.platforms[id].main_bundle ?? PLATFORMS.platforms[id].default_bundle })),
+    hint: '传 type / bundle / platform 查看详情；商品档案就绪后用 suggest_shots 生成方案（默认全套，set="main" 只要主图）。',
   };
 }
 
@@ -522,18 +526,22 @@ function analyzeProduct(args) {
     banned_warning: banned_hits.length ? '以下事实含广告法风险词，必须改写后才能上图：' + banned_hits.map((hit) => `${hit.word}（${hit.text}）`).join('；') : undefined,
     missing_facts,
     hints: hintsFor(profile.facts.category, profile.facts.name),
-    next: '向用户确认缺失的事实（尤其卖点与规格），然后调用 suggest_shots。没有商品图时，模特图和材质微距的一致性无法保证，建议请用户提供。',
+    next: '默认会出「主图 + 详情页」全套：向用户确认缺失的事实——核心卖点、规格参数，以及详情页要用的痛点标题、包装清单、售后说明、常见问题；用户没有现成文案时可基于素材代拟一版，经用户确认后再填入 facts。没有商品图时，模特图和材质微距的一致性无法保证，建议请用户提供。',
   };
 }
 
 function resolveShotsForPlatform(platformId, args) {
+  const platform = PLATFORMS.platforms[platformId];
   const bundleIds = cleanList(args.bundles);
   const bundle = bundleIds.length
     ? bundleIds.map((id) => BUNDLE_BY_ID.get(String(id).trim()) ?? (() => { throw new UserFacingError(`未知套图包：${id}`); })())
-    : [BUNDLE_BY_ID.get(PLATFORMS.platforms[platformId].default_bundle)];
+    : [BUNDLE_BY_ID.get(args.set === 'main' ? platform.main_bundle ?? platform.default_bundle : platform.default_bundle)];
   const ids = [...new Set([...bundle.flatMap((b) => b.shots), ...cleanList(args.extra_shots).map(String)])].filter((id) => !cleanList(args.exclude_shots).includes(id));
   return { bundle_names: bundle.map((b) => b.name).join(' + '), shots: ids.map(shot) };
 }
+
+/** Shot types that are natural add-ons to a platform's set (offered to the user, never included silently). */
+const ADDON_TYPES = ['model', 'material', 'trust', 'ad'];
 
 function suggestShots(args) {
   const profile = args.profile;
@@ -541,21 +549,23 @@ function suggestShots(args) {
   const ids = platformIds(args.platforms);
   if (!ids.length) throw new UserFacingError('请至少选择一个目标平台。');
   const sizeMode = args.size_mode === 'legacy' ? 'legacy' : 'exact';
+  const set = args.set === 'main' ? 'main' : 'full';
+  const hasPhoto = cleanList(profile.photo_paths).length > 0;
   const sets = [];
   const skipped = [];
   let total = 0;
   for (const platformId of ids) {
     const platform = PLATFORMS.platforms[platformId];
     const { bundle_names, shots } = resolveShotsForPlatform(platformId, args);
-    const size = sizeFor(platformId, sizeMode);
+    const byType = {};
     const entries = shots.map((shotDef) => {
       const { text, missing, ready, reasons } = readiness(shotDef, profile.facts);
       const photoRequired = shotDef.needs.product_photo === 'required';
       const kept = ready || args.keep_incomplete === true;
-      if (kept) total += 1; else skipped.push({ platform: platformId, id: shotDef.id, name: shotDef.name, reason: reasons.join('；') });
+      if (kept) { total += 1; byType[TYPE_NAMES[shotDef.type]] = (byType[TYPE_NAMES[shotDef.type]] ?? 0) + 1; } else skipped.push({ platform: platformId, id: shotDef.id, name: shotDef.name, reason: reasons.join('；') });
       return {
         id: shotDef.id, name: shotDef.name, type: shotDef.type, type_name: TYPE_NAMES[shotDef.type],
-        size,
+        size: sizeFor(platformId, sizeMode, undefined, shotDef),
         on_image_text: shotDef.text.mode === 'none' ? '（无文字）' : text || '（无法生成）',
         needs_photo: shotDef.needs.product_photo,
         difficulty: shotDef.difficulty,
@@ -563,21 +573,26 @@ function suggestShots(args) {
         in_plan: kept,
         ...(reasons.length ? { note: reasons.join('；') } : {}),
         ...(missing.length && ready ? { note: `缺少 ${missing.join('、')}，此图文字将不完整` } : {}),
-        ...(photoRequired && !cleanList(profile.photo_paths).length ? { note: '需要真实商品图，当前未提供' } : {}),
+        ...(photoRequired && !hasPhoto ? { note: '需要真实商品图，当前未提供' } : {}),
       };
     });
-    sets.push({ platform: platformId, platform_name: platform.name, aspect: platform.aspect, size, bundle: bundle_names, rules: platform.rules, shots: entries });
+    // Shots the user may want on top of the set; only ones that can actually be produced with the current facts.
+    const optional = SHOTS.filter((s) => ADDON_TYPES.includes(s.type) && !shots.some((planned) => planned.id === s.id) && readiness(s, profile.facts).ready && (s.needs.product_photo !== 'required' || hasPhoto))
+      .map((s) => ({ id: s.id, name: s.name, type_name: TYPE_NAMES[s.type], needs_photo: s.needs.product_photo, on_image_text: s.text.mode === 'none' ? '（无文字）' : buildText(s, profile.facts).text }));
+    // `size` = the platform's image size (main images); shots with their own size (detail segments) list it per shot.
+    sets.push({ platform: platformId, platform_name: platform.name, aspect: platform.aspect, size: sizeFor(platformId, sizeMode), bundle: bundle_names, rules: platform.rules, by_type: byType, shots: entries, optional_shots: optional });
   }
   return {
     ok: true,
     product: profile.facts.name,
     platforms: ids,
+    set,
     size_mode: sizeMode,
     total_images: total,
     sets,
     skipped,
-    plan: { product: profile.facts.name, platforms: ids, shots_by_platform: Object.fromEntries(sets.map((set) => [set.platform, set.shots.filter((entry) => entry.in_plan).map((entry) => entry.id)])) },
-    note: '请把方案展示给用户确认（增删镜头、换风格、改平台），确认后调用 compose_prompts 生成最终提示词。每张图单独计费。',
+    plan: { product: profile.facts.name, platforms: ids, set, size_mode: sizeMode, shots_by_platform: Object.fromEntries(sets.map((set) => [set.platform, set.shots.filter((entry) => entry.in_plan).map((entry) => entry.id)])) },
+    note: '请把方案展示给用户确认（分段：主图 / 详情页；可按 optional_shots 加片；增删镜头、换风格、改平台），确认后调用 compose_prompts 生成最终提示词。每张图单独计费。',
   };
 }
 
@@ -618,7 +633,8 @@ function composePrompts(args) {
   const overrides = args.overrides ?? {};
   const global = overrides.global ?? {};
   const byShot = overrides.by_shot ?? {};
-  const sizeMode = args.size_mode === 'legacy' ? 'legacy' : 'exact';
+  // The plan remembers the size mode chosen at suggestion time unless the caller overrides it.
+  const sizeMode = args.size_mode === 'legacy' || (args.size_mode === undefined && plan.size_mode === 'legacy') ? 'legacy' : 'exact';
   const strategy = args.no_photo_strategy === 'batch' ? 'batch' : 'base_then_edit';
   const hasPhoto = cleanList(mergedProfile.photo_paths).length > 0;
   const out = [];
@@ -707,7 +723,7 @@ function checkSet(args) {
       return {
         id, name: shotDef?.name ?? id, platform: platformId,
         status: ok ? exists ? 'ok' : 'file_missing' : failed ? 'failed' : 'missing',
-        ...(ok ? { path: ok.path, size, size_matches_platform: size ? size === p.size || size === p.legacy_size : null } : {}),
+        ...(ok ? { path: ok.path, size, size_matches_platform: size ? (shotDef?.size ? [shotDef.size] : [p.size, p.legacy_size]).includes(size) : null } : {}),
         ...(failed ? { error: failed.error } : {}),
         text_on_image: !!shotDef && shotDef.text.mode !== 'none',
         proofread: shotDef?.difficulty === 'high',
@@ -722,7 +738,7 @@ function checkSet(args) {
     expected: all.length,
     platforms,
     to_proofread: all.filter((row) => row.status === 'ok' && row.proofread && row.text_on_image).map((row) => row.name),
-    size_mismatches: all.filter((row) => row.size_matches_platform === false).map((row) => `${row.name}@${row.platform}（${row.size}，平台要求 ${PLATFORMS.platforms[row.platform].size}）`),
+    size_mismatches: all.filter((row) => row.size_matches_platform === false).map((row) => `${row.name}@${row.platform}（${row.size}，要求 ${SHOT_BY_ID.get(row.id)?.size ?? PLATFORMS.platforms[row.platform].size}）`),
     failed_or_missing: all.filter((row) => row.status !== 'ok').map((row) => ({ id: row.id, platform: row.platform, name: row.name, status: row.status, error: row.error })),
     note: '把清单交给用户：带文字且难度高的图请逐张核对中文是否正确；尺寸不符的可重出；失败的只重跑失败项。',
   };

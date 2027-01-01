@@ -1,6 +1,6 @@
 {
   "name": "zcode-shopshots",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Plan e-commerce product shot sets and drive zcode-imager to render them; facts-only on-image text with Advertising-Law banned-word gating.",

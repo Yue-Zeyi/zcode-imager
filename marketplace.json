@@ -27,7 +27,7 @@
     {
       "name": "zcode-shopshots",
       "source": "./plugins/zcode-shopshots",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Plan and produce e-commerce product shot sets (white-background, hero, model, scene, material, trust, ad and detail-page shots) for Taobao / JD / PDD / Xiaohongshu / Douyin inside ZCode. Turns the product's photos and copy into a reviewed shot plan and gated prompts (facts only, Advertising-Law banned-word scan, per-image text cap), then drives zcode-imager to render every shot with the product kept consistent.",
       "displayName": "ZCode Shopshots",
       "displayName_i18n": {

@@ -13,7 +13,8 @@
     "consistency": "extra instruction appended when a product photo is supplied",
     "default_platforms": "platforms where this shot is in the default bundle",
     "order": "suggested position in a set",
-    "difficulty": "low | medium | high — high = text-heavy or human-model, needs user review"
+    "difficulty": "low | medium | high — high = text-heavy or human-model, needs user review",
+    "size": "optional WIDTHxHEIGHT overriding the platform size for this shot (detail-page segments are portrait 1024x1536)"
   },
   "recipes": [
     {
@@ -259,6 +260,7 @@
     {
       "id": "detail-pain-point",
       "type": "detail",
+      "size": "1024x1536",
       "name": "详情页：痛点引入",
       "purpose": "详情长图第一屏，引出用户痛点",
       "template": "电商详情页首屏，纵向构图。画面上半部分展示{audience}遇到的使用痛点场景（{pain_point}），下半部分留出文字区域，以中文标题点出痛点：{pain_point_title}。{style}风格，{lighting}。{consistency}",
@@ -271,6 +273,7 @@
     {
       "id": "detail-feature",
       "type": "detail",
+      "size": "1024x1536",
       "name": "详情页：功能演示",
       "purpose": "详情页中段，逐个演示核心功能",
       "template": "电商详情页分段图，纵向构图。以分步或分格方式演示{product}的核心功能，每格展示一个功能的使用画面，格下方配对应的简短中文说明：{selling_points_3}。{style}风格，{lighting}。不加其他文字。{consistency}",
@@ -283,6 +286,7 @@
     {
       "id": "detail-spec",
       "type": "detail",
+      "size": "1024x1536",
       "name": "详情页：规格与售后",
       "purpose": "详情页尾段，规格、包装、售后",
       "template": "电商详情页尾段图，纵向构图，产品图居一侧，整洁的信息排版。以清晰的中文分条列出以下信息：{specs_full}。{style}风格，{lighting}。仅使用给出的信息，不加其他文字。{consistency}",
@@ -295,6 +299,7 @@
     {
       "id": "detail-qa",
       "type": "detail",
+      "size": "1024x1536",
       "name": "详情页：常见问题",
       "purpose": "详情页 QA 段落，减少售前咨询",
       "template": "电商详情页常见问题图，纵向构图，问答式排版。以中文列出以下问答：{qa}。排版清晰，{style}风格。不加其他文字。{consistency}",
